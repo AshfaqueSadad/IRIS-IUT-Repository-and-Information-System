@@ -1,4 +1,5 @@
 import { Building2, FileText, Lock, ShieldCheck, Tag, Users } from 'lucide-react'
+import Card from '../ui/Card'
 import NoticeDeadlineSection from './NoticeDeadlineSection'
 import NoticeStatusBadge from './NoticeStatusBadge'
 
@@ -18,11 +19,13 @@ function formatTimestamp(value) {
 function MetadataRow({ label, value }) {
   if (value === null || value === undefined || value === '') return null
   return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+    <div className="flex flex-col gap-0.5 py-1.5">
+      <dt className="text-[11px] font-medium text-[#86868b] dark:text-[#8e8e93]">
         {label}
       </dt>
-      <dd className="text-sm text-slate-900 break-words">{value}</dd>
+      <dd className="text-[13px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7] break-words tabular-nums">
+        {value}
+      </dd>
     </div>
   )
 }
@@ -46,25 +49,22 @@ export default function NoticeMetadataSidebar({ notice, currentUser }) {
       : null
 
   return (
-    <aside
-      aria-label="Notice metadata"
-      className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-6"
-    >
-      {/* Status & Authorization Note */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+    <Card as="aside" aria-label="Notice inspector" className="p-5 space-y-5">
+      {/* Status & Edit Permission */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
         <NoticeStatusBadge status={notice.status} />
 
         {canEdit ? (
           <span
             title="Metadata update endpoint (PATCH /api/v1/documents/{id}) is not yet implemented in the backend."
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500"
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6e6e73] dark:text-[#98989d]"
           >
-            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-            Editing pending backend API
+            <Lock className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            Editing pending API
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1 text-[11px] text-[#86868b] dark:text-[#8e8e93]">
+            <Lock className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             Read-only
           </span>
         )}
@@ -76,13 +76,13 @@ export default function NoticeMetadataSidebar({ notice, currentUser }) {
         fallbackDeadline={notice.deadline}
       />
 
-      {/* Core Classification */}
-      <section aria-label="Classification details" className="space-y-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-          <Tag className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+      {/* Classification */}
+      <section aria-label="Classification details" className="space-y-2">
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#86868b] dark:text-[#8e8e93] flex items-center gap-1.5">
+          <Tag className="w-3.5 h-3.5 text-[#0071e3] dark:text-[#0a84ff]" strokeWidth={1.75} aria-hidden="true" />
           Notice Details
         </h3>
-        <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+        <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
           <MetadataRow label="Category" value={notice.category} />
           <MetadataRow label="Sub-Category" value={notice.sub_category} />
           <MetadataRow label="Department" value={notice.department} />
@@ -97,12 +97,12 @@ export default function NoticeMetadataSidebar({ notice, currentUser }) {
 
       {/* Sender */}
       {(sender.office || sender.signatory) && (
-        <section aria-label="Sender details" className="space-y-3 pt-4 border-t border-slate-100">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-            <Building2 className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+        <section aria-label="Sender details" className="space-y-2 pt-4 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#86868b] dark:text-[#8e8e93] flex items-center gap-1.5">
+            <Building2 className="w-3.5 h-3.5 text-[#0071e3] dark:text-[#0a84ff]" strokeWidth={1.75} aria-hidden="true" />
             Sender
           </h3>
-          <dl className="space-y-3">
+          <dl className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
             <MetadataRow label="Issuing Office" value={sender.office} />
             <MetadataRow label="Signatory" value={sender.signatory} />
             {typeof sender.rawSignatureDetected === 'boolean' && (
@@ -117,12 +117,12 @@ export default function NoticeMetadataSidebar({ notice, currentUser }) {
 
       {/* Target Audience */}
       {hasAudience && (
-        <section aria-label="Target audience" className="space-y-3 pt-4 border-t border-slate-100">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-            <Users className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+        <section aria-label="Target audience" className="space-y-2 pt-4 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#86868b] dark:text-[#8e8e93] flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5 text-[#0071e3] dark:text-[#0a84ff]" strokeWidth={1.75} aria-hidden="true" />
             Target Audience
           </h3>
-          <dl className="space-y-3">
+          <dl className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
             <MetadataRow
               label="Programs"
               value={audience.programs?.length ? audience.programs.join(', ') : null}
@@ -139,34 +139,33 @@ export default function NoticeMetadataSidebar({ notice, currentUser }) {
         </section>
       )}
 
-      {/* Summary / Extracted Text */}
+      {/* Extracted Text */}
       {(notice.description || notice.extracted_text) && (
-        <section aria-label="Extracted text" className="space-y-2 pt-4 border-t border-slate-100">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-            <FileText className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+        <section aria-label="Extracted text" className="space-y-2 pt-4 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#86868b] dark:text-[#8e8e93] flex items-center gap-1.5">
+            <FileText className="w-3.5 h-3.5 text-[#0071e3] dark:text-[#0a84ff]" strokeWidth={1.75} aria-hidden="true" />
             {notice.extracted_text ? 'Extracted Text' : 'Summary'}
           </h3>
-          <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words bg-slate-50 rounded-lg p-3 border border-slate-200 max-h-52 overflow-y-auto">
+          <p className="text-[12px] text-[#424245] dark:text-[#d1d1d6] leading-relaxed whitespace-pre-line break-words bg-[#f5f5f7] dark:bg-[#111113] rounded-xl p-3 border border-black/[0.05] dark:border-white/[0.08] max-h-52 overflow-y-auto text-pretty">
             {notice.extracted_text || notice.description}
           </p>
         </section>
       )}
 
-      {/* Record Timestamps */}
+      {/* Archive Record */}
       {(notice.created_at || notice.updated_at) && (
-        <section aria-label="Record timestamps" className="space-y-2 pt-4 border-t border-slate-100">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+        <section aria-label="Record timestamps" className="space-y-2 pt-4 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#86868b] dark:text-[#8e8e93] flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0071e3] dark:text-[#0a84ff]" strokeWidth={1.75} aria-hidden="true" />
             Archive Record
           </h3>
-          <dl className="space-y-2">
+          <dl className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
             <MetadataRow label="Notice ID" value={notice.id} />
             <MetadataRow label="Created At" value={formatTimestamp(notice.created_at)} />
             <MetadataRow label="Last Updated" value={formatTimestamp(notice.updated_at)} />
           </dl>
         </section>
       )}
-    </aside>
+    </Card>
   )
 }
-

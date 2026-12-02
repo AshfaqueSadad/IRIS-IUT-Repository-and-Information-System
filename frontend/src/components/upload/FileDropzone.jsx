@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { AlertCircle, UploadCloud } from 'lucide-react'
+import Button from '../ui/Button'
 import { ACCEPTED_FILE_TYPES, MAX_UPLOAD_SIZE_MB } from '../../utils/fileValidation'
 
 export default function FileDropzone({ onFileSelect, error }) {
@@ -41,15 +42,10 @@ export default function FileDropzone({ onFileSelect, error }) {
 
   const handleInputChange = (e) => {
     const chosenFile = e.target.files?.[0]
-    // Reset value so the user can re-select the same file after removal/error
     e.target.value = ''
     if (chosenFile) {
       onFileSelect(chosenFile)
     }
-  }
-
-  const handleBrowseClick = () => {
-    inputRef.current?.click()
   }
 
   return (
@@ -59,12 +55,12 @@ export default function FileDropzone({ onFileSelect, error }) {
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`rounded-xl border-2 border-dashed p-6 sm:p-8 text-center transition-colors ${
+        className={`rounded-2xl border-2 border-dashed p-7 sm:p-9 text-center transition-colors duration-150 ${
           isDragging
-            ? 'border-emerald-600 bg-emerald-50/80'
+            ? 'border-[#0071e3] bg-[#0071e3]/[0.06] dark:border-[#0a84ff] dark:bg-[#0a84ff]/10'
             : error
-              ? 'border-red-300 bg-red-50/40'
-              : 'border-slate-300 bg-slate-50/60 hover:border-emerald-400 hover:bg-emerald-50/30'
+              ? 'border-[#ff3b30]/50 bg-[#ff3b30]/[0.04] dark:border-[#ff453a]/50 dark:bg-[#ff453a]/[0.06]'
+              : 'border-black/15 dark:border-white/15 bg-[#f5f5f7] dark:bg-[#111113] hover:border-[#0071e3]/50 dark:hover:border-[#0a84ff]/50'
         }`}
       >
         <input
@@ -78,34 +74,30 @@ export default function FileDropzone({ onFileSelect, error }) {
 
         <div className="flex flex-col items-center gap-3">
           <div
-            className={`w-12 h-12 rounded-full flex items-center justify-center ${
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
               isDragging
-                ? 'bg-emerald-100 text-emerald-700'
-                : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                ? 'bg-[#0071e3]/15 text-[#0071e3] dark:bg-[#0a84ff]/20 dark:text-[#0a84ff]'
+                : 'bg-white dark:bg-[#1c1c1e] text-[#0071e3] dark:text-[#0a84ff] border border-black/[0.08] dark:border-white/[0.1] shadow-xs'
             }`}
           >
-            <UploadCloud className="w-6 h-6" aria-hidden="true" />
+            <UploadCloud className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
           </div>
 
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-slate-900">
-              {isDragging ? 'Drop your notice file here' : 'Drag and drop your notice file here'}
+            <p className="text-[14px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">
+              {isDragging ? 'Drop your notice file here' : 'Drag and drop your notice file'}
             </p>
-            <p className="text-xs text-slate-500">
-              or click below to browse from your device
+            <p className="text-[12px] text-[#6e6e73] dark:text-[#98989d]">
+              or select a PDF or photo from your device
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleBrowseClick}
-            className="inline-flex items-center px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-800 text-white hover:bg-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 transition-colors cursor-pointer"
-          >
+          <Button variant="primary" size="sm" onClick={() => inputRef.current?.click()}>
             Browse Files
-          </button>
+          </Button>
 
-          <p className="text-[11px] text-slate-500">
-            Supported formats: PDF, JPG, JPEG, PNG · Max size: {MAX_UPLOAD_SIZE_MB} MB
+          <p className="text-[11px] text-[#86868b] dark:text-[#8e8e93] tabular-nums">
+            PDF, JPG, JPEG, PNG · Up to {MAX_UPLOAD_SIZE_MB} MB
           </p>
         </div>
       </div>
@@ -113,13 +105,12 @@ export default function FileDropzone({ onFileSelect, error }) {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800"
+          className="flex items-start gap-2.5 rounded-xl border border-[#ff3b30]/25 dark:border-[#ff453a]/30 bg-[#ff3b30]/10 dark:bg-[#ff453a]/15 px-3.5 py-2.5 text-xs text-[#c91c13] dark:text-[#ff6961]"
         >
-          <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
     </div>
   )
 }
-

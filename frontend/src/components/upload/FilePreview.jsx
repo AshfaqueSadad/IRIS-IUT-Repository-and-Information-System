@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { FileText, Image as ImageIcon, RefreshCw, Trash2 } from 'lucide-react'
+import Button from '../ui/Button'
 import { ACCEPTED_FILE_TYPES, formatFileSize } from '../../utils/fileValidation'
 
 export default function FilePreview({ file, previewUrl, isPdf, onRemove, onReplace }) {
@@ -7,7 +8,6 @@ export default function FilePreview({ file, previewUrl, isPdf, onRemove, onRepla
 
   const handleReplaceChange = (e) => {
     const nextFile = e.target.files?.[0]
-    // Reset value so re-selecting the same file works reliably
     e.target.value = ''
     if (nextFile) {
       onReplace(nextFile)
@@ -17,57 +17,57 @@ export default function FilePreview({ file, previewUrl, isPdf, onRemove, onRepla
   const fileTypeLabel = file.type || (isPdf ? 'application/pdf' : 'Image file')
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-4">
+    <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.1] bg-[#f5f5f7] dark:bg-[#111113] p-4 space-y-4">
       {/* Preview Viewport */}
-      <div className="rounded-lg border border-slate-200 bg-white p-3 flex items-center justify-center overflow-hidden">
+      <div className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1c1c1e] p-3 flex items-center justify-center overflow-hidden">
         {isPdf ? (
           previewUrl ? (
             <object
               data={previewUrl}
               type="application/pdf"
               aria-label={`PDF preview of ${file.name}`}
-              className="w-full h-64 sm:h-72 rounded"
+              className="w-full h-64 sm:h-72 rounded-lg"
             >
-              <div className="flex flex-col items-center justify-center gap-2 py-10 text-center text-slate-600">
-                <FileText className="w-12 h-12 text-emerald-700" aria-hidden="true" />
-                <p className="text-sm font-medium text-slate-800">
+              <div className="flex flex-col items-center justify-center gap-2 py-10 text-center text-[#6e6e73] dark:text-[#98989d]">
+                <FileText className="w-12 h-12 text-[#0071e3] dark:text-[#0a84ff]" strokeWidth={1.75} aria-hidden="true" />
+                <p className="text-sm font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
                   PDF preview is unavailable in this browser
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs">
                   Your PDF file is selected and ready to continue.
                 </p>
               </div>
             </object>
           ) : (
-            <div className="flex flex-col items-center justify-center gap-2 py-10 text-center text-slate-600">
-              <FileText className="w-12 h-12 text-emerald-700" aria-hidden="true" />
-              <p className="text-sm font-medium text-slate-800">{file.name}</p>
+            <div className="flex flex-col items-center justify-center gap-2 py-10 text-center text-[#6e6e73] dark:text-[#98989d]">
+              <FileText className="w-12 h-12 text-[#0071e3] dark:text-[#0a84ff]" strokeWidth={1.75} aria-hidden="true" />
+              <p className="text-sm font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">{file.name}</p>
             </div>
           )
         ) : (
           <img
             src={previewUrl}
             alt={`Preview of ${file.name}`}
-            className="max-h-64 sm:max-h-72 w-auto max-w-full object-contain rounded"
+            className="max-h-64 sm:max-h-72 w-auto max-w-full object-contain rounded-lg"
           />
         )}
       </div>
 
       {/* File Metadata & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-0.5">
         <div className="flex items-start gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[#0071e3]/12 dark:bg-[#0a84ff]/20 text-[#0071e3] dark:text-[#0a84ff] flex items-center justify-center shrink-0">
             {isPdf ? (
-              <FileText className="w-4 h-4" aria-hidden="true" />
+              <FileText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <ImageIcon className="w-4 h-4" aria-hidden="true" />
+              <ImageIcon className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-slate-900 truncate" title={file.name}>
+            <p className="text-[13px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] truncate" title={file.name}>
               {file.name}
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-[11px] text-[#6e6e73] dark:text-[#98989d] tabular-nums">
               {formatFileSize(file.size)} · {fileTypeLabel}
             </p>
           </div>
@@ -82,25 +82,20 @@ export default function FilePreview({ file, previewUrl, isPdf, onRemove, onRepla
             className="sr-only"
             aria-label="Replace selected notice file"
           />
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => replaceInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+            <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             Replace
-          </button>
-          <button
-            type="button"
-            onClick={onRemove}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500 cursor-pointer"
-          >
-            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+          </Button>
+          <Button variant="danger" size="sm" onClick={onRemove}>
+            <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             Remove
-          </button>
+          </Button>
         </div>
       </div>
     </div>
   )
 }
-

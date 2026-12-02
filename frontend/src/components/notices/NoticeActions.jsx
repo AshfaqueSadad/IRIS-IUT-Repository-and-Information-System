@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Check, Copy, Download, Share2 } from 'lucide-react'
+import Button from '../ui/Button'
 
 export default function NoticeActions({ notice }) {
   const [feedback, setFeedback] = useState('')
@@ -19,7 +20,7 @@ export default function NoticeActions({ notice }) {
     try {
       await navigator.clipboard.writeText(shareUrl)
       setCopied(true)
-      showTemporaryFeedback('Notice link copied to clipboard.')
+      showTemporaryFeedback('Link copied to clipboard.')
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
       showTemporaryFeedback('Could not copy link automatically. Please copy the URL from the address bar.')
@@ -57,59 +58,54 @@ export default function NoticeActions({ notice }) {
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
-      showTemporaryFeedback('Document download started.')
+      showTemporaryFeedback('Download started.')
     } catch {
       showTemporaryFeedback('Failed to download the original document.')
     }
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          size="sm"
           onClick={handleDownload}
           disabled={!hasFile}
           aria-label="Download original document"
-          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 ${
-            hasFile
-              ? 'bg-emerald-800 text-white hover:bg-emerald-900 cursor-pointer'
-              : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-          }`}
         >
-          <Download className="w-4 h-4" aria-hidden="true" />
+          <Download className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
           Download
-        </button>
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={handleCopyLink}
           aria-label="Copy notice link"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer"
         >
           {copied ? (
-            <Check className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+            <Check className="w-3.5 h-3.5 text-[#187d29] dark:text-[#63e284]" strokeWidth={2} aria-hidden="true" />
           ) : (
-            <Copy className="w-4 h-4" aria-hidden="true" />
+            <Copy className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
           )}
           {copied ? 'Copied' : 'Copy Link'}
-        </button>
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={handleShare}
           aria-label="Share notice"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer"
         >
-          <Share2 className="w-4 h-4" aria-hidden="true" />
+          <Share2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
           Share
-        </button>
+        </Button>
       </div>
 
-      <div aria-live="polite" className="min-h-4 text-xs text-emerald-800 font-medium">
+      <div aria-live="polite" className="min-h-4 text-[11px] text-[#0071e3] dark:text-[#0a84ff] font-medium">
         {feedback}
       </div>
     </div>
   )
 }
-

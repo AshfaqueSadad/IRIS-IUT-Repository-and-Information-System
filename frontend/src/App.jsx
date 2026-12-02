@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import { FileSearch, UploadCloud } from 'lucide-react'
+import { FileSearch, Plus } from 'lucide-react'
 import Layout from './components/layout/Layout'
 import SearchBar from './components/notices/SearchBar'
 import DepartmentFilter from './components/notices/DepartmentFilter'
 import NoticeCard from './components/notices/NoticeCard'
 import UploadNoticeModal from './components/upload/UploadNoticeModal'
 import NoticeDetailPage from './pages/NoticeDetailPage'
+import Button from './components/ui/Button'
+import Card from './components/ui/Card'
+import EmptyState from './components/ui/EmptyState'
 import { DEPARTMENTS, MOCK_NOTICES } from './data/mockNotices'
 
 function getNoticeIdFromPath(pathname) {
@@ -31,7 +34,6 @@ export default function App() {
   const [savedArchiveScrollY, setSavedArchiveScrollY] = useState(0)
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
 
-  // Sync browser back/forward navigation with activeNoticeId and archive state
   useEffect(() => {
     const handlePopState = (event) => {
       const nextId = getNoticeIdFromPath(window.location.pathname)
@@ -49,7 +51,6 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
-  // Keep archive URL query parameters in sync while on the Notice Archive
   useEffect(() => {
     if (activeNoticeId) return
 
@@ -78,7 +79,6 @@ export default function App() {
     const scrollY = window.scrollY
     setSavedArchiveScrollY(scrollY)
 
-    // Save archive state on current history entry before navigating
     window.history.replaceState(
       {
         archiveState: {
@@ -139,6 +139,9 @@ export default function App() {
         notice={activeNotice}
         isLoading={false}
         onBack={handleBackToArchive}
+        onOpenUpload={() => setIsUploadModalOpen(true)}
+        isUploadModalOpen={isUploadModalOpen}
+        onCloseUpload={() => setIsUploadModalOpen(false)}
       />
     )
   }
@@ -165,33 +168,41 @@ export default function App() {
   }
 
   return (
-    <Layout>
-      <div className="space-y-6">
-        {/* Page Header */}
-        <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <Layout
+      toolbarTitle="Notice Archive"
+      departments={DEPARTMENTS}
+      selectedDepartment={selectedDepartment}
+      onSelectDepartment={setSelectedDepartment}
+      onOpenUpload={() => setIsUploadModalOpen(true)}
+    >
+      <div className="space-y-5">
+        {/* Large Title Header */}
+        <section className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            <h1 className="text-[28px] sm:text-[32px] font-bold tracking-[-0.024em] leading-[1.15] text-[#1d1d1f] dark:text-[#f5f5f7] text-balance">
               Notice Archive
             </h1>
-            <p className="text-sm text-slate-600">
-              Browse and filter official university notices by keyword or department.
+            <p className="text-[14px] text-[#6e6e73] dark:text-[#98989d] text-pretty">
+              Official university circulars, exam schedules, and deadlines.
             </p>
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => setIsUploadModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-emerald-800 text-white hover:bg-emerald-900 shadow-xs focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 transition-colors cursor-pointer self-start sm:self-auto"
+            className="sm:hidden self-start"
           >
-            <UploadCloud className="w-4 h-4" aria-hidden="true" />
+            <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
             Upload Notice
-          </button>
+          </Button>
         </section>
 
-        {/* Search & Department Filter Controls */}
-        <section
+        {/* Search & Department Filter Bar */}
+        <Card
+          as="section"
           aria-label="Search and filter notices"
-          className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4"
+          className="p-3.5 sm:p-4 space-y-3"
         >
           <SearchBar value={searchQuery} onChange={setSearchQuery} />
           <DepartmentFilter
@@ -199,18 +210,22 @@ export default function App() {
             selectedDepartment={selectedDepartment}
             onSelectDepartment={setSelectedDepartment}
           />
-        </section>
+        </Card>
 
         {/* Results Count */}
-        <div className="flex items-center justify-between text-xs text-slate-500 font-medium" aria-live="polite">
+        <div
+          className="flex items-center justify-between text-[12px] text-[#6e6e73] dark:text-[#98989d] font-medium tabular-nums px-0.5"
+          aria-live="polite"
+        >
           <span>
-            Showing {filteredNotices.length} of {MOCK_NOTICES.length} sample notices
+            {filteredNotices.length} of {MOCK_NOTICES.length} notices
+            {selectedDepartment !== 'All' ? ` in ${selectedDepartment}` : ''}
           </span>
           {(searchQuery || selectedDepartment !== 'All') && (
             <button
               type="button"
               onClick={handleResetFilters}
-              className="text-emerald-700 hover:text-emerald-900 underline cursor-pointer"
+              className="text-[#0071e3] dark:text-[#0a84ff] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded cursor-pointer"
             >
               Reset filters
             </button>
@@ -221,7 +236,7 @@ export default function App() {
         {filteredNotices.length > 0 ? (
           <section
             aria-label="Notice list"
-            className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"
+            className="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
             {filteredNotices.map((notice) => (
               <NoticeCard
@@ -232,26 +247,15 @@ export default function App() {
             ))}
           </section>
         ) : (
-          <section
-            aria-label="No matching notices"
-            className="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center space-y-3"
-          >
-            <FileSearch className="w-10 h-10 text-slate-400 mx-auto" aria-hidden="true" />
-            <h2 className="text-base font-semibold text-slate-900">
-              No matching notices found
-            </h2>
-            <p className="text-sm text-slate-500 max-w-md mx-auto">
-              No notices matched your current search query
-              {selectedDepartment !== 'All' ? ` in ${selectedDepartment}` : ''}. Try adjusting your keywords or selecting another department.
-            </p>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="inline-flex items-center px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-800 text-white hover:bg-emerald-900 transition-colors cursor-pointer"
-            >
-              Clear search &amp; filters
-            </button>
-          </section>
+          <EmptyState
+            icon={FileSearch}
+            title="No matching notices"
+            description={`No notices matched your search${
+              selectedDepartment !== 'All' ? ` in ${selectedDepartment}` : ''
+            }. Try another keyword or switch departments.`}
+            actionLabel="Clear search & filters"
+            onAction={handleResetFilters}
+          />
         )}
       </div>
 
