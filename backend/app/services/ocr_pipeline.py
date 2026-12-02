@@ -1,4 +1,6 @@
 import io
+import os
+import shutil
 import pymupdf as fitz
 from PIL import Image
 import numpy as np
@@ -8,6 +10,8 @@ from app.core.config import settings
 
 if settings.TESSERACT_CMD_PATH:
     pytesseract.pytesseract.tesseract_cmd = settings.TESSERACT_CMD_PATH
+elif not shutil.which("tesseract") and os.path.exists(r"C:\Program Files\Tesseract-OCR\tesseract.exe"):
+    pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
 
 class OCRPipeline:
@@ -33,8 +37,38 @@ class OCRPipeline:
         return combined_text, is_scanned
 
     @staticmethod
+    def deskew_image(binary_img: np.ndarray, max_skew_deg: float = 15.0) -> np.ndarray:
+        """Estimate text skew angle on a binary image and rotate to straighten."""
+        # Invert so text foreground is white (non-zero) on black background; use (x, y) order
+        inverted = cv2.bitwise_not(binary_img)
+        coords = np.column_stack(np.where(inverted > 0))[:, ::-1]
+        if len(coords) < 100:
+            return binary_img
+
+        (_, (w, h), angle) = cv2.minAreaRect(coords)
+        if w < h:
+            angle += 90.0
+
+        # Ignore negligible jitter or extreme false-positive angles
+        if abs(angle) < 0.5 or abs(angle) > max_skew_deg:
+            return binary_img
+
+        img_h, img_w = binary_img.shape[:2]
+        center = (img_w // 2, img_h // 2)
+        rot_matrix = cv2.getRotationMatrix2D(center, angle, 1.0)
+        rotated = cv2.warpAffine(
+            binary_img,
+            rot_matrix,
+            (img_w, img_h),
+            flags=cv2.INTER_CUBIC,
+            borderMode=cv2.BORDER_REPLICATE,
+        )
+        _, crisp = cv2.threshold(rotated, 127, 255, cv2.THRESH_BINARY)
+        return crisp
+
+    @staticmethod
     def preprocess_image_for_ocr(image_bytes: bytes) -> np.ndarray:
-        """Clean up photograph or scan with OpenCV: grayscale, contrast, denoise, deskew."""
+        """Clean up photograph or scan with OpenCV: grayscale, contrast, denoise, threshold, deskew."""
         nparr = np.frombuffer(image_bytes, np.uint8)
         img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
 
@@ -54,7 +88,7 @@ class OCRPipeline:
         # Otsu thresholding for crisp black & white text
         _, thresh = cv2.threshold(denoised, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
 
-        return thresh
+        return OCRPipeline.deskew_image(thresh)
 
     @staticmethod
     def extract_text_with_tesseract(preprocessed_img: np.ndarray) -> str:
