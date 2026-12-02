@@ -1,0 +1,108 @@
+{
+  "notice_01_fee_payment.pdf": {
+    "title": "Payment of Semester Fees for Winter Semester 2026",
+    "category": "Administrative & Financial",
+    "subCategory": "Fee Notice",
+    "department": "All",
+    "targetAudience": {
+      "programs": [
+        "B.Sc.",
+        "H.D."
+      ],
+      "batches": [
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "halls": [
+        "All"
+      ]
+    },
+    "sender": {
+      "office": "Office of the Comptroller",
+      "signatory": "Comptroller, IUT",
+      "rawSignatureDetected": true
+    },
+    "publishedDate": "2026-11-20",
+    "deadlines": [
+      {
+        "title": "Payment of Semester Fees without Fine",
+        "dueDate": "2026-12-05T23:59:59Z",
+        "actionRequired": "Pay dues via Comptroller portal or bank counter"
+      },
+      {
+        "title": "Payment of Semester Fees with Late Fine ($25)",
+        "dueDate": "2026-12-15T23:59:59Z",
+        "actionRequired": "Pay dues with late penalty"
+      }
+    ],
+    "full_text": "ISLAMIC UNIVERSITY OF TECHNOLOGY (IUT)\nORGANISATION OF ISLAMIC COOPERATION (OIC)\nBOARD BAZAR, GAZIPUR, BANGLADESH\n\nOFFICE OF THE COMPTROLLER\nRef: IUT/COMP/FEES/2026/104\nDate: 20 November 2026\n\nNOTICE: PAYMENT OF SEMESTER FEES FOR WINTER SEMESTER 2026\n\nThis is for the information of all undergraduate students (Batches 2022, 2023, 2024, and 2025)\nthat the payment of semester fees for the upcoming Winter Semester 2026 must be completed\naccording to the following schedule:\n\n1. Payment without late fine: Up to 05 December 2026 (Saturday).\n2. Payment with late fine (USD 25.00 / BDT equivalent): From 06 December 2026 to 15 December 2026.\n\nStudents are instructed to deposit their dues through the designated university bank account\nor via the university online payment portal. Failure to clear dues within the deadline will\nresult in cancellation of course registration.\n\nProf. Dr. M. A. Rahman\nComptroller, IUT"
+  },
+  "notice_02_exam_schedule.pdf": {
+    "title": "Final Examination Schedule for Winter Semester 2026",
+    "category": "Academic",
+    "subCategory": "Exam Routine",
+    "department": "All",
+    "targetAudience": {
+      "programs": [
+        "B.Sc."
+      ],
+      "batches": [
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "halls": [
+        "All"
+      ]
+    },
+    "sender": {
+      "office": "Office of the Controller of Examinations",
+      "signatory": "Controller of Examinations",
+      "rawSignatureDetected": true
+    },
+    "publishedDate": "2026-11-21",
+    "deadlines": [
+      {
+        "title": "Commencement of Semester Final Examinations",
+        "dueDate": "2026-12-20T09:00:00Z",
+        "actionRequired": "Attend examinations according to routine"
+      }
+    ],
+    "full_text": "ISLAMIC UNIVERSITY OF TECHNOLOGY (IUT)\nORGANISATION OF ISLAMIC COOPERATION (OIC)\n\nOFFICE OF THE CONTROLLER OF EXAMINATIONS\nRef: IUT/EXAM/W26/FINAL/01\nDate: 21 November 2026\n\nCIRCULAR: FINAL EXAMINATION SCHEDULE FOR WINTER SEMESTER 2026\n\nAll students and faculty members are hereby informed that the Semester Final Examinations\nfor the Winter Semester 2026 will commence on Sunday, 20 December 2026.\n\nThe detailed hall-wise routine and seating arrangements will be published on the university\nbulletin boards and the student portal by 10 December 2026.\n\nAdmit cards must be collected from respective departmental offices prior to the examination date.\n\nController of Examinations\nIslamic University of Technology"
+  },
+  "notice_03_cse_seminar.pdf": {
+    "title": "Departmental Seminar on Deep Learning in Medical Imaging",
+    "category": "Opportunities & Events",
+    "subCategory": "General Circular",
+    "department": "CSE",
+    "targetAudience": {
+      "programs": [
+        "B.Sc.",
+        "M.Sc."
+      ],
+      "batches": [
+        "All"
+      ],
+      "halls": [
+        "All"
+      ]
+    },
+    "sender": {
+      "office": "Department of Computer Science and Engineering",
+      "signatory": "Head of CSE Department",
+      "rawSignatureDetected": true
+    },
+    "publishedDate": "2026-11-22",
+    "deadlines": [
+      {
+        "title": "Registration Deadline for Seminar",
+        "dueDate": "2026-11-28T17:00:00Z",
+        "actionRequired": "Submit online registration form"
+      }
+    ],
+    "full_text": "ISLAMIC UNIVERSITY OF TECHNOLOGY (IUT)\nDEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING\n\nRef: CSE/SEM/2026/09\nDate: 22 November 2026\n\nNOTICE: DEPARTMENTAL SEMINAR ON DEEP LEARNING IN MEDICAL IMAGING\n\nThe Department of Computer Science and Engineering (CSE) is organizing an invited lecture\non 'Advances in Deep Learning for Medical Imaging and Diagnostics'.\n\nDate: Monday, 30 November 2026\nTime: 02:30 PM - 04:30 PM\nVenue: IUT Auditorium\n\nAll interested CSE students and faculty members are invited to attend.\nInterested participants must complete registration by 28 November 2026 at 05:00 PM.\n\nProf. Dr. Abu Raihan\nHead, Department of CSE"
+  }
+}
