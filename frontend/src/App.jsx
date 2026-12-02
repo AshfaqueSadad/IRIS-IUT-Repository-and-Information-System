@@ -1,15 +1,147 @@
-import { useState } from 'react'
-import { FileSearch, Info, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { FileSearch, UploadCloud } from 'lucide-react'
 import Layout from './components/layout/Layout'
 import SearchBar from './components/notices/SearchBar'
 import DepartmentFilter from './components/notices/DepartmentFilter'
 import NoticeCard from './components/notices/NoticeCard'
+import UploadNoticeModal from './components/upload/UploadNoticeModal'
+import NoticeDetailPage from './pages/NoticeDetailPage'
 import { DEPARTMENTS, MOCK_NOTICES } from './data/mockNotices'
 
+function getNoticeIdFromPath(pathname) {
+  const match = pathname.match(/^\/notices\/([^/]+)\/?$/)
+  return match ? decodeURIComponent(match[1]) : null
+}
+
+function getInitialFiltersFromUrl() {
+  const params = new URLSearchParams(window.location.search)
+  return {
+    q: params.get('q') || '',
+    dept: DEPARTMENTS.includes(params.get('dept')) ? params.get('dept') : 'All',
+  }
+}
+
 export default function App() {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedDepartment, setSelectedDepartment] = useState('All')
-  const [selectedNotice, setSelectedNotice] = useState(null)
+  const initialFilters = getInitialFiltersFromUrl()
+  const [searchQuery, setSearchQuery] = useState(initialFilters.q)
+  const [selectedDepartment, setSelectedDepartment] = useState(initialFilters.dept)
+  const [activeNoticeId, setActiveNoticeId] = useState(() =>
+    getNoticeIdFromPath(window.location.pathname)
+  )
+  const [savedArchiveScrollY, setSavedArchiveScrollY] = useState(0)
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
+
+  // Sync browser back/forward navigation with activeNoticeId and archive state
+  useEffect(() => {
+    const handlePopState = (event) => {
+      const nextId = getNoticeIdFromPath(window.location.pathname)
+      setActiveNoticeId(nextId)
+
+      if (!nextId && event.state?.archiveState) {
+        setSearchQuery(event.state.archiveState.searchQuery ?? '')
+        setSelectedDepartment(event.state.archiveState.selectedDepartment ?? 'All')
+        const scrollY = event.state.archiveState.scrollY ?? 0
+        window.requestAnimationFrame(() => window.scrollTo(0, scrollY))
+      }
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  // Keep archive URL query parameters in sync while on the Notice Archive
+  useEffect(() => {
+    if (activeNoticeId) return
+
+    const params = new URLSearchParams()
+    if (searchQuery.trim()) params.set('q', searchQuery)
+    if (selectedDepartment !== 'All') params.set('dept', selectedDepartment)
+
+    const queryString = params.toString()
+    const targetUrl = queryString ? `/?${queryString}` : '/'
+    if (window.location.pathname + window.location.search !== targetUrl) {
+      window.history.replaceState(
+        {
+          archiveState: {
+            searchQuery,
+            selectedDepartment,
+            scrollY: window.scrollY,
+          },
+        },
+        '',
+        targetUrl
+      )
+    }
+  }, [activeNoticeId, searchQuery, selectedDepartment])
+
+  const handleOpenNotice = (notice) => {
+    const scrollY = window.scrollY
+    setSavedArchiveScrollY(scrollY)
+
+    // Save archive state on current history entry before navigating
+    window.history.replaceState(
+      {
+        archiveState: {
+          searchQuery,
+          selectedDepartment,
+          scrollY,
+        },
+      },
+      '',
+      window.location.pathname + window.location.search
+    )
+
+    const detailPath = `/notices/${encodeURIComponent(notice.id)}`
+    window.history.pushState(
+      {
+        archiveState: {
+          searchQuery,
+          selectedDepartment,
+          scrollY,
+        },
+      },
+      '',
+      detailPath
+    )
+
+    setActiveNoticeId(notice.id)
+    window.scrollTo(0, 0)
+  }
+
+  const handleBackToArchive = () => {
+    const params = new URLSearchParams()
+    if (searchQuery.trim()) params.set('q', searchQuery)
+    if (selectedDepartment !== 'All') params.set('dept', selectedDepartment)
+    const queryString = params.toString()
+    const archiveUrl = queryString ? `/?${queryString}` : '/'
+
+    window.history.pushState(
+      {
+        archiveState: {
+          searchQuery,
+          selectedDepartment,
+          scrollY: savedArchiveScrollY,
+        },
+      },
+      '',
+      archiveUrl
+    )
+    setActiveNoticeId(null)
+
+    const restoreY = savedArchiveScrollY
+    window.requestAnimationFrame(() => window.scrollTo(0, restoreY))
+  }
+
+  if (activeNoticeId) {
+    const activeNotice = MOCK_NOTICES.find((n) => n.id === activeNoticeId) || null
+    return (
+      <NoticeDetailPage
+        notice={activeNotice}
+        isLoading={false}
+        onBack={handleBackToArchive}
+      />
+    )
+  }
 
   const normalizedQuery = searchQuery.trim().toLowerCase()
 
@@ -36,13 +168,24 @@ export default function App() {
     <Layout>
       <div className="space-y-6">
         {/* Page Header */}
-        <section className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-            Notice Archive
-          </h1>
-          <p className="text-sm text-slate-600">
-            Browse and filter official university notices by keyword or department.
-          </p>
+        <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              Notice Archive
+            </h1>
+            <p className="text-sm text-slate-600">
+              Browse and filter official university notices by keyword or department.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsUploadModalOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-emerald-800 text-white hover:bg-emerald-900 shadow-xs focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 transition-colors cursor-pointer self-start sm:self-auto"
+          >
+            <UploadCloud className="w-4 h-4" aria-hidden="true" />
+            Upload Notice
+          </button>
         </section>
 
         {/* Search & Department Filter Controls */}
@@ -57,35 +200,6 @@ export default function App() {
             onSelectDepartment={setSelectedDepartment}
           />
         </section>
-
-        {/* Selected Notice Preview Banner (Week 5 placeholder for View Notice action) */}
-        {selectedNotice && (
-          <div
-            role="status"
-            className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-start justify-between gap-4"
-          >
-            <div className="flex items-start gap-3">
-              <Info className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
-              <div className="text-sm space-y-1">
-                <p className="font-semibold text-emerald-950">
-                  Selected: {selectedNotice.title}
-                </p>
-                <p className="text-emerald-800 text-xs">
-                  Department: {selectedNotice.department} · Category: {selectedNotice.category} · Published: {selectedNotice.publishedDate}
-                  {selectedNotice.deadline ? ` · Deadline: ${selectedNotice.deadline}` : ''}
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSelectedNotice(null)}
-              aria-label="Close selected notice preview"
-              className="p-1 rounded-md text-emerald-700 hover:bg-emerald-100 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
 
         {/* Results Count */}
         <div className="flex items-center justify-between text-xs text-slate-500 font-medium" aria-live="polite">
@@ -113,7 +227,7 @@ export default function App() {
               <NoticeCard
                 key={notice.id}
                 notice={notice}
-                onViewNotice={setSelectedNotice}
+                onViewNotice={handleOpenNotice}
               />
             ))}
           </section>
@@ -140,6 +254,13 @@ export default function App() {
           </section>
         )}
       </div>
+
+      {isUploadModalOpen && (
+        <UploadNoticeModal
+          isOpen={isUploadModalOpen}
+          onClose={() => setIsUploadModalOpen(false)}
+        />
+      )}
     </Layout>
   )
 }

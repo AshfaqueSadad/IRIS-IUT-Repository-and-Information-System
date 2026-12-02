@@ -50,7 +50,8 @@ export default function NoticeCard({ notice, onViewNotice }) {
         <button
           type="button"
           onClick={() => onViewNotice?.(notice)}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+          aria-label={`View notice: ${title}`}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer"
         >
           View Notice
           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
